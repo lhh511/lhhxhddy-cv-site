@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lhhxhddy.cv</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; overflow:hidden; background:#070812; }
+  body { font-family:"Songti SC","STSong","SimSun",serif; color:#e8e6f0; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; }
+  .veil { position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse 80% 55% at 50% 42%, transparent 0%, rgba(7,8,18,.55) 75%, rgba(7,8,18,.92) 100%); }
+  main { position:relative; z-index:2; height:100%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:2rem; }
+  .kicker { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.72rem;
+    letter-spacing:.55em; text-indent:.55em; color:#9d97c4; text-transform:uppercase;
+    animation:rise 1.6s ease both .2s; }
+  h1 { font-size:clamp(3.2rem,11vw,7.5rem); font-weight:400; letter-spacing:.14em; text-indent:.14em;
+    line-height:1.05; margin:.35em 0 .18em;
+    background:linear-gradient(115deg,#f4f1ff 20%,#b9a7ff 45%,#7fd4ff 65%,#ffd9a0 90%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    animation:rise 1.6s ease both .45s; }
+  .rule { width:min(340px,60vw); height:1px; margin:1.1rem auto;
+    background:linear-gradient(90deg,transparent,#8f86c9,transparent);
+    animation:rise 1.6s ease both .7s; }
+  .verse { font-size:clamp(1rem,2.6vw,1.3rem); letter-spacing:.42em; text-indent:.42em;
+    color:#cfcae6; line-height:2.1; animation:rise 1.6s ease both .95s; }
+  .verse span { display:block; }
+  footer { position:fixed; z-index:2; bottom:2rem; left:0; right:0; text-align:center;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.7rem;
+    letter-spacing:.35em; text-indent:.35em; color:#6f6a94;
+    animation:rise 1.6s ease both 1.25s; }
+  @keyframes rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="veil"></div>
+<main>
+  <div class="kicker">Guangzhou · Est. 2026</div>
+  <h1>lhh</h1>
+  <div class="rule"></div>
+  <p class="verse">
+    <span>把名字写进星图里</span>
+    <span>等风来认领</span>
+  </p>
+</main>
+<footer>LHHXHDDY.CV</footer>
+<script>
+const c = document.getElementById('sky'), x = c.getContext('2d');
+let W, H, stars = [], t = 0;
+function resize() {
+  W = c.width = innerWidth * devicePixelRatio;
+  H = c.height = innerHeight * devicePixelRatio;
+  stars = Array.from({length: 220}, () => ({
+    px: Math.random()*W, py: Math.random()*H,
+    r: (Math.random()*1.3+.3)*devicePixelRatio,
+    p: Math.random()*Math.PI*2, s: .004+Math.random()*.012
+  }));
+}
+resize(); addEventListener('resize', resize);
+function draw() {
+  t += .0035;
+  const g = x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#070812'); g.addColorStop(.55,'#0d0b26'); g.addColorStop(1,'#131034');
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+  // aurora ribbons
+  const ribbons = [
+    ['rgba(124,92,255,', .16, .30, 1.0],
+    ['rgba(64,190,255,', .11, .40, 1.6],
+    ['rgba(255,170,120,', .07, .52, 2.3]
+  ];
+  for (const [col, alpha, base, speed] of ribbons) {
+    x.beginPath();
+    for (let i=0;i<=60;i++) {
+      const px = W*i/60;
+      const py = H*base + Math.sin(i*.16 + t*speed*6)*H*.045 + Math.sin(i*.05 - t*speed*3)*H*.03;
+      i ? x.lineTo(px,py) : x.moveTo(px,py);
+    }
+    x.lineTo(W,H); x.lineTo(0,H); x.closePath();
+    const rg = x.createLinearGradient(0,H*(base-.12),0,H);
+    rg.addColorStop(0, col+alpha+')'); rg.addColorStop(1, col+'0)');
+    x.fillStyle = rg; x.fill();
+  }
+  // stars
+  for (const s of stars) {
+    s.p += s.s;
+    const a = .25 + .75*Math.abs(Math.sin(s.p));
+    x.beginPath(); x.arc(s.px, s.py, s.r, 0, Math.PI*2);
+    x.fillStyle = 'rgba(235,232,255,'+(a*.85)+')'; x.fill();
+  }
+  // slow moon
+  const mx = W*.8, my = H*.2, mr = 26*devicePixelRatio;
+  const mg = x.createRadialGradient(mx,my,mr*.2,mx,my,mr*3.2);
+  mg.addColorStop(0,'rgba(255,240,205,.5)'); mg.addColorStop(1,'rgba(255,240,205,0)');
+  x.fillStyle = mg; x.beginPath(); x.arc(mx,my,mr*3.2,0,Math.PI*2); x.fill();
+  x.fillStyle = '#f7ecd2'; x.beginPath(); x.arc(mx,my,mr,0,Math.PI*2); x.fill();
+  x.fillStyle = '#0d0b26'; x.beginPath(); x.arc(mx-mr*.45,my-mr*.25,mr*.88,0,Math.PI*2); x.fill();
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
